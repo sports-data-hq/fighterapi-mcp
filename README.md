@@ -8,6 +8,49 @@
 
 Website: https://fighterapi.com?utm_source=github&utm_medium=readme&utm_campaign=fighterapi-mcp · Docs: https://fighterapi.com/docs?utm_source=github&utm_medium=readme&utm_campaign=fighterapi-mcp · Get a key: https://fighterapi.com/signup?utm_source=github&utm_medium=readme&utm_campaign=fighterapi-mcp
 
+## First call in plain Python
+
+No package needed: standard library only. Set `FIGHTERAPI_API_KEY` to your key (free at https://fighterapi.com/signup) and run this. `search_fighters` costs 1 credit.
+
+```python
+import json, os, urllib.request
+
+req = urllib.request.Request(
+    "https://mcp.fighterapi.com/v1/search_fighters",
+    data=json.dumps({"query": "topuria"}).encode(),
+    headers={"x-api-key": os.environ["FIGHTERAPI_API_KEY"], "content-type": "application/json"},
+)
+with urllib.request.urlopen(req) as resp:
+    data = json.load(resp)["data"]
+    print("credits left:", resp.headers["x-credits-remaining"])
+rows = next(v for v in data.values() if isinstance(v, list))
+for row in rows[:5]:
+    print(row)
+```
+
+Every tool works the same way: POST https://mcp.fighterapi.com/v1/<tool>, JSON in, `{"data": ...}` out, with `X-Credits-Used` and `X-Credits-Remaining` headers.
+
+## FighterAPI at a glance
+
+- UFC and MMA data and odds API: UFC fights since 2000, plus PFL and Bellator: results, round stats, fighters and odds. REST and MCP.
+- 11 tools, every one on the free plan. Each call costs 1 to 10 credits; the table below has every price.
+- Free: 500 credits every month, no card. Plans: Starter $19/month (10,000 credits), Pro $49/month (30,000 credits), Scale $149/month (125,000 credits), Business $299/month (300,000 credits). Top-ups: 400 credits per $1, from $5.
+- MCP server: https://mcp.fighterapi.com/mcp?key=YOUR_API_KEY (or the key in an `x-api-key` header; Claude and ChatGPT connect with a sign-in instead)
+- REST: POST https://mcp.fighterapi.com/v1/<tool> with your key in an `x-api-key` header and the arguments as a JSON body.
+- Python: `pip install fighterapi`. JavaScript: `npm install fighterapi`
+- Fights: Every UFC fight. Every UFC card since 2000, with results, method, round and time.
+- Rounds: Round by round. Strikes, takedowns, control time and submission attempts for every round, checked against fight totals.
+- Ratings: Every fighter. Our Elo for every UFC fighter, before and after every fight since 2000.
+
+| Credits | Tools |
+| --- | --- |
+| 1 | list_events, search_fighters |
+| 2 | get_event, get_schedule, get_ratings |
+| 5 | get_fight, get_fighter, get_fighter_fights, get_leaders, get_odds |
+| 10 | get_line_movement |
+
+- get_odds: 5 credits a call, 10 for its bulk form (a whole day, card or league).
+
 ```
 You:    "What is Islam Makhachev's significant strike accuracy by round across his UFC fights?"
 Claude: [calls get_fighter_fights]
